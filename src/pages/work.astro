@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { formatRange } from '../lib/content';
+
+const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Work" description="Work by Hasif Shaikh.">
+	<div class="page-intro page-intro--display">
+		<p class="snap-kicker">Experience</p>
+		<h1>Work</h1>
+		<p class="page-intro__count">{roles.length} roles</p>
+	</div>
+
+	<ul class="work-timeline">
+		{
+			roles.map((role, i) => (
+				<li>
+					<a class="work-timeline__item" href={`/work/${role.id}`}>
+						<span class="work-timeline__dot" aria-hidden="true" />
+						<span class="work-timeline__when">
+							{formatRange(role.data.start, role.data.end, role.data.current)}
+						</span>
+						<span class="work-timeline__card">
+							{role.data.logo ? (
+								<span class="work-timeline__logo">
+									<img src={role.data.logo} alt="" loading="lazy" />
+								</span>
+							) : null}
+							<span class="work-timeline__copy">
+								<span class="work-timeline__index">{String(i + 1).padStart(2, '0')}</span>
+								<span class="work-timeline__title">{role.data.title}</span>
+								<span class="work-timeline__org">
+									{role.data.org} · {role.data.role}
+								</span>
+							</span>
+						</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</BaseLayout>

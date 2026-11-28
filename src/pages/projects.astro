@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilterChips from '../components/FilterChips.astro';
+import { getCollection } from 'astro:content';
+import { uniqueTags } from '../lib/content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const tags = uniqueTags(projects);
+---
+
+<BaseLayout title="Projects" description="Projects by Hasif Shaikh.">
+	<div class="page-intro page-intro--display">
+		<p class="snap-kicker">Archive</p>
+		<h1>Projects</h1>
+		<p class="page-intro__count">{projects.length} builds</p>
+	</div>
+
+	<div data-filter-root>
+		{tags.length > 0 && <FilterChips tags={tags} label="Keywords" />}
+		<ul class="project-grid project-grid--page">
+			{
+				projects.map((project) => (
+					<li data-tags={project.data.tags.join('|')}>
+						<a class="project-tile" href={`/projects/${project.id}`}>
+							{project.data.image ? (
+								<div class="project-tile__media">
+									<img src={project.data.image} alt="" loading="lazy" />
+								</div>
+							) : (
+								<div class="project-tile__media project-tile__media--empty" aria-hidden="true" />
+							)}
+							<div class="project-tile__body">
+								<div class="project-tile__year">{project.data.year ?? '—'}</div>
+								<h2>{project.data.title}</h2>
+								{project.data.tags.length > 0 && (
+									<div class="tags">
+										{project.data.tags.map((tag) => (
+											<span class="tag">{tag}</span>
+										))}
+									</div>
+								)}
+							</div>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>

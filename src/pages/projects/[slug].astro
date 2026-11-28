@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyBody from '../../components/EmptyBody.astro';
+import { getCollection, render } from 'astro:content';
+import { isEmptyBody } from '../../lib/content';
+import { toYouTubeEmbed } from '../../lib/youtube';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const empty = isEmptyBody(project.body);
+
+const gallery = [
+	...(project.data.image ? [project.data.image] : []),
+	...project.data.images.filter((src) => src !== project.data.image),
+];
+
+const videos = project.data.youtube.map(toYouTubeEmbed);
+const hasResources =
+	project.data.link ||
+	project.data.repo ||
+	project.data.attachments.length > 0 ||
+	project.data.links.length > 0;
+---
+
+<BaseLayout title={project.data.title} description={project.data.title}>
+	<article class="detail">
+		<p class="detail__meta">
+			<a href="/projects">Projects</a>
+			{project.data.year && <span>· {project.data.year}</span>}
+		</p>
+		<h1>{project.data.title}</h1>
+		{
+			project.data.tags.length > 0 && (
+				<div class="tags" style="margin-bottom: var(--space-lg);">
+					{project.data.tags.map((tag) => (
+						<span class="tag">{tag}</span>
+					))}
+				</div>
+			)
+		}
+
+		{
+			hasResources && (
+				<div class="resource-list">
+					{project.data.link && (
+						<a class="resource-chip" href={project.data.link} target="_blank" rel="noopener noreferrer">
+							Project page
+						</a>
+					)}
+					{project.data.repo && (
+						<a class="resource-chip" href={project.data.repo} target="_blank" rel="noopener noreferrer">
+							Repository
+						</a>
+					)}
+					{project.data.links.map((item) => (
+						<a class="resource-chip" href={item.url} target="_blank" rel="noopener noreferrer">
+							{item.label}
+						</a>
+					))}
+					{project.data.attachments.map((file) => (
+						<a class="resource-chip resource-chip--file" href={file.href} download>
+							{file.label}
+						</a>
+					))}
+				</div>
+			)
+		}
+
+		{
+			videos.length > 0 && (
+				<div class="video-stack" aria-label="Project videos">
+					{videos.map((src) => (
+						<div class="video-frame">
+							<iframe
+								src={src}
+								title={`${project.data.title} video`}
+								loading="lazy"
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+								allowfullscreen
+							/>
+						</div>
+					))}
+				</div>
+			)
+		}
+
+		{
+			gallery.length > 0 && (
+				<div class="media-gallery" aria-label="Project images">
+					{gallery.map((src, i) => (
+						<figure class:list={['media-gallery__item', { 'media-gallery__item--hero': i === 0 }]}>
+							<img src={src} alt={`${project.data.title} image ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} />
+						</figure>
+					))}
+				</div>
+			)
+		}
+
+		{
+			empty ? (
+				<EmptyBody path={`src/content/projects/${project.id}.md`} />
+			) : (
+				<div class="prose">
+					<Content />
+				</div>
+			)
+		}
+	</article>
+</BaseLayout>

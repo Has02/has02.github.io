@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyBody from '../../components/EmptyBody.astro';
+import { getCollection, render } from 'astro:content';
+import { formatRange, isEmptyBody } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const roles = await getCollection('work');
+	return roles.map((role) => ({
+		params: { slug: role.id },
+		props: { role },
+	}));
+}
+
+const { role } = Astro.props;
+const { Content } = await render(role);
+const empty = isEmptyBody(role.body);
+const when = formatRange(role.data.start, role.data.end, role.data.current);
+---
+
+<BaseLayout title={role.data.title} description={`${role.data.title} · ${role.data.org}`}>
+	<article class="detail">
+		<p class="detail__meta">
+			<a href="/work">Work</a>
+			<span>· {when}</span>
+		</p>
+		<h1>{role.data.title}</h1>
+		<p class="detail__org">{role.data.org} · {role.data.role}</p>
+		{
+			role.data.tags.length > 0 && (
+				<div class="tags" style="margin-bottom: var(--space-lg);">
+					{role.data.tags.map((tag) => (
+						<span class="tag">{tag}</span>
+					))}
+				</div>
+			)
+		}
+		{
+			empty ? (
+				<EmptyBody path={`src/content/work/${role.id}.md`} />
+			) : (
+				<div class="prose">
+					<Content />
+				</div>
+			)
+		}
+	</article>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog'))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const dateFmt = new Intl.DateTimeFormat('en-US', {
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric',
+});
+---
+
+<BaseLayout title="Blog" description="Writing by Hasif Shaikh.">
+	<div class="page-intro page-intro--display">
+		<p class="snap-kicker">Notes</p>
+		<h1>Blog</h1>
+		<p class="page-intro__count">{posts.length === 0 ? 'Coming soon' : `${posts.length} posts`}</p>
+	</div>
+
+	{
+		posts.length === 0 ? (
+			<div class="blog-empty blog-empty--page">
+				<p>No posts yet — add markdown in <code>src/content/blog/</code>.</p>
+			</div>
+		) : (
+			<ul class="blog-index">
+				{posts.map((post) => (
+					<li>
+						<a class="blog-index__item" href={`/blog/${post.id}`}>
+							<time class="blog-index__date" datetime={post.data.pubDate.toISOString()}>
+								{dateFmt.format(post.data.pubDate)}
+							</time>
+							<span class="blog-index__copy">
+								<span class="blog-index__title">{post.data.title}</span>
+								{post.data.description && (
+									<span class="blog-index__desc">{post.data.description}</span>
+								)}
+							</span>
+							<span class="blog-index__arrow" aria-hidden="true">→</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</BaseLayout>

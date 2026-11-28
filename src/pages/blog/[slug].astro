@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyBody from '../../components/EmptyBody.astro';
+import { getCollection, render } from 'astro:content';
+import { isEmptyBody } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const empty = isEmptyBody(post.body);
+
+const dateFmt = new Intl.DateTimeFormat('en-US', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+});
+---
+
+<BaseLayout title={post.data.title} description={post.data.description || post.data.title}>
+	<article class="detail">
+		<p class="detail__meta">
+			<a href="/blog">Blog</a> · {dateFmt.format(post.data.pubDate)}
+		</p>
+		<h1>{post.data.title}</h1>
+		{
+			empty ? (
+				<EmptyBody path={`src/content/blog/${post.id}.md`} />
+			) : (
+				<div class="prose">
+					<Content />
+				</div>
+			)
+		}
+	</article>
+</BaseLayout>

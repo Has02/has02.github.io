@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { formatRange } from '../lib/content';
+
+const allProjects = await getCollection('projects');
+const projects = allProjects
+	.filter((p) => p.data.featured)
+	.sort((a, b) => a.data.order - b.data.order)
+	.slice(0, 4);
+
+const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+
+const posts = (await getCollection('blog'))
+	.filter((p) => !p.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+---
+
+<BaseLayout title="Hasif Shaikh" home>
+	<div class="home-scroll">
+		<section class="snap-panel snap-panel--hero" aria-label="Intro">
+			<div class="hero-orb hero-orb--a" aria-hidden="true"></div>
+			<div class="hero-orb hero-orb--b" aria-hidden="true"></div>
+			<div class="snap-panel__inner hero-home">
+				<p class="snap-kicker hero-kicker">Portfolio</p>
+				<h1 class="hero__brand">
+					<span class="hero__brand-line">Hasif</span>
+					<span class="hero__brand-line">Shaikh</span>
+				</h1>
+				<p class="hero__lead write-slot" data-write-slot></p>
+				<div class="cta-row">
+					<a class="button button--primary" href="#projects">Projects</a>
+					<a class="button button--ghost" href="#work">Work</a>
+				</div>
+				<a class="scroll-hint" href="#about">
+					<span>Scroll</span>
+					<span class="scroll-hint__chevron" aria-hidden="true"></span>
+				</a>
+			</div>
+		</section>
+
+		<section class="snap-panel snap-panel--about" id="about" aria-label="About">
+			<div class="snap-panel__watermark" aria-hidden="true">01</div>
+			<div class="snap-panel__inner snap-panel__inner--narrow">
+				<p class="snap-kicker">About</p>
+				<h2 class="section-title">About</h2>
+				<div class="write-slot write-slot--block" data-write-slot></div>
+				<a class="section__link" href="/about">Full about →</a>
+			</div>
+		</section>
+
+		<section class="snap-panel snap-panel--projects" id="projects" aria-label="Projects">
+			<div class="snap-panel__watermark" aria-hidden="true">02</div>
+			<div class="snap-panel__inner">
+				<div class="section__head">
+					<div>
+						<p class="snap-kicker">Projects</p>
+						<h2 class="section-title">Selected work</h2>
+					</div>
+					<a class="section__link" href="/projects">All {allProjects.length} →</a>
+				</div>
+				<ul class="project-grid project-grid--featured">
+					{
+						projects.map((project, i) => (
+							<li class:list={[{ 'is-lead': i === 0 }]}>
+								<a class="project-tile" href={`/projects/${project.id}`}>
+									{project.data.image ? (
+										<div class="project-tile__media">
+											<img src={project.data.image} alt="" loading="lazy" />
+										</div>
+									) : (
+										<div class="project-tile__media project-tile__media--empty" aria-hidden="true" />
+									)}
+									<div class="project-tile__body">
+										<div class="project-tile__year">{project.data.year ?? '—'}</div>
+										<h3>{project.data.title}</h3>
+										{project.data.tags.length > 0 && (
+											<div class="tags">
+												{project.data.tags.slice(0, 3).map((tag) => (
+													<span class="tag">{tag}</span>
+												))}
+											</div>
+										)}
+									</div>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<section class="snap-panel snap-panel--work" id="work" aria-label="Work">
+			<div class="snap-panel__watermark" aria-hidden="true">03</div>
+			<div class="snap-panel__inner">
+				<div class="section__head">
+					<div>
+						<p class="snap-kicker">Work</p>
+						<h2 class="section-title">Experience</h2>
+					</div>
+					<a class="section__link" href="/work">All work →</a>
+				</div>
+				<ul class="work-rail">
+					{
+						roles.map((role, i) => (
+							<li>
+								<a class="work-rail__item" href={`/work/${role.id}`}>
+									<span class="work-rail__index">{String(i + 1).padStart(2, '0')}</span>
+									<span class="work-rail__main">
+										<span class="work-rail__title">{role.data.title}</span>
+										<span class="work-rail__org">{role.data.org}</span>
+									</span>
+									<span class="work-rail__when">
+										{formatRange(role.data.start, role.data.end, role.data.current)}
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<section class="snap-panel snap-panel--blog" id="blog" aria-label="Blog">
+			<div class="snap-panel__watermark" aria-hidden="true">04</div>
+			<div class="snap-panel__inner snap-panel__inner--narrow">
+				<p class="snap-kicker">Blog</p>
+				<h2 class="section-title">Writing</h2>
+				{
+					posts.length === 0 ? (
+						<div class="blog-empty">
+							<p>No posts yet.</p>
+							<a class="section__link" href="/blog">Open blog →</a>
+						</div>
+					) : (
+						<ul class="blog-rail">
+							{posts.map((post) => (
+								<li>
+									<a class="blog-rail__item" href={`/blog/${post.id}`}>
+										<span class="blog-rail__title">{post.data.title}</span>
+										<span class="blog-rail__arrow" aria-hidden="true">→</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		</section>
+
+		<section class="snap-panel snap-panel--contact" id="contact" aria-label="Contact">
+			<div class="snap-panel__watermark" aria-hidden="true">05</div>
+			<div class="snap-panel__inner snap-panel__inner--narrow">
+				<p class="snap-kicker">Contact</p>
+				<h2 class="section-title">Say hello</h2>
+				<ul class="contact-list">
+					<li>
+						<a href="https://linkedin.com/in/has02" target="_blank" rel="noopener noreferrer">
+							LinkedIn
+						</a>
+					</li>
+					<li>
+						<a href="https://github.com/Has02" target="_blank" rel="noopener noreferrer">
+							GitHub
+						</a>
+					</li>
+					<li>
+						<a href="/contact">Message →</a>
+					</li>
+				</ul>
+			</div>
+		</section>
+	</div>
+</BaseLayout>

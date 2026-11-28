@@ -1,0 +1,59 @@
+---
+interface Props {
+	tags: string[];
+	label?: string;
+}
+
+const { tags, label = 'Filter' } = Astro.props;
+---
+
+<div class="filter-bar" data-filter-bar>
+	<span class="filter-bar__label">{label}</span>
+	<div class="filter-chips" role="group" aria-label={label}>
+		<button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
+			All
+		</button>
+		{
+			tags.map((tag) => (
+				<button type="button" class="filter-chip" data-filter={tag} aria-pressed="false">
+					{tag}
+				</button>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	function setupFilterBars() {
+		document.querySelectorAll('[data-filter-bar]').forEach((bar) => {
+			const root = bar.closest('[data-filter-root]') ?? bar.parentElement;
+			if (!root || bar.dataset.ready === '1') return;
+			bar.dataset.ready = '1';
+
+			const chips = bar.querySelectorAll('.filter-chip');
+			const tiles = root.querySelectorAll('[data-tags]');
+
+			chips.forEach((chip) => {
+				chip.addEventListener('click', () => {
+					const value = chip.getAttribute('data-filter') ?? 'all';
+					chips.forEach((c) => {
+						const on = c === chip;
+						c.classList.toggle('is-active', on);
+						c.setAttribute('aria-pressed', on ? 'true' : 'false');
+					});
+					tiles.forEach((tile) => {
+						const tags = (tile.getAttribute('data-tags') ?? '')
+							.split('|')
+							.map((t) => t.trim())
+							.filter(Boolean);
+						const show = value === 'all' || tags.includes(value);
+						tile.toggleAttribute('hidden', !show);
+					});
+				});
+			});
+		});
+	}
+
+	setupFilterBars();
+	document.addEventListener('astro:page-load', setupFilterBars);
+</script>
