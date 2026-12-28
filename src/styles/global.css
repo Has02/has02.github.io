@@ -730,6 +730,42 @@ code {
 	color: var(--accent);
 }
 
+/* ── Home: Selected Projects Row ───────────────────────────────────────── */
+
+.projects-strip {
+	gap: 0;
+}
+
+.projects-row {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.9rem;
+}
+
+.projects-row .project-card {
+	background: var(--bg);
+}
+
+.projects-row .project-card__body {
+	padding: 0.95rem 1rem 1.05rem;
+}
+
+.projects-row .project-card__title {
+	font-size: 1rem;
+}
+
+@media (max-width: 960px) {
+	.projects-row {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.projects-row {
+		grid-template-columns: 1fr;
+	}
+}
+
 /* ── Home: Featured Lead Project Card ──────────────────────────────────── */
 
 .lead-project {
