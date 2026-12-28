@@ -4,49 +4,103 @@ import { contactEmail } from '../site.config';
 ---
 
 <BaseLayout title="Contact" description="Contact Hasif Shaikh.">
-	<div class="page-intro">
-		<h1>Contact</h1>
+	<div class="page-header">
+		<div>
+			<p class="kicker">Reach out</p>
+			<h1>Contact</h1>
+		</div>
 	</div>
 
-	<ul class="contact-list">
-		<li>
-			<a href="https://linkedin.com/in/has02" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-		</li>
-		<li>
-			<a href="https://github.com/Has02" target="_blank" rel="noopener noreferrer">GitHub</a>
-		</li>
-	</ul>
+	<div class="bento-grid">
+		<aside class="bento-card span-5" aria-label="Direct links">
+			<div class="bento-card__head">
+				<p class="kicker">Links</p>
+			</div>
 
-	<section class="contact-form-section" aria-labelledby="contact-form-title">
-		<h2 id="contact-form-title">Send a message</h2>
-		<form class="contact-form" id="contact-form" novalidate>
-			<input type="text" name="company" class="contact-form__honey" tabindex="-1" autocomplete="off" />
+			<div class="contact-links">
+				<a
+					class="contact-link-card"
+					href="https://github.com/Has02"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<span>GitHub</span>
+					<span>@Has02 ↗</span>
+				</a>
+				<a
+					class="contact-link-card"
+					href="https://linkedin.com/in/has02"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<span>LinkedIn</span>
+					<span>/in/has02 ↗</span>
+				</a>
+				<button
+					type="button"
+					class="contact-link-card"
+					id="copy-email-btn"
+					data-email={contactEmail}
+					style="cursor: pointer; text-align: left;"
+				>
+					<span>Email</span>
+					<span id="copy-email-label">{contactEmail}</span>
+				</button>
+			</div>
+		</aside>
 
-			<label class="contact-form__field">
-				<span>Name</span>
-				<input type="text" name="name" required autocomplete="name" />
-			</label>
+		<section class="bento-card span-7" aria-labelledby="contact-form-title">
+			<div class="bento-card__head">
+				<p class="kicker" id="contact-form-title">Send a message</p>
+			</div>
 
-			<label class="contact-form__field">
-				<span>Email</span>
-				<input type="email" name="email" required autocomplete="email" />
-			</label>
+			<form class="contact-form" id="contact-form" novalidate>
+				<input type="text" name="company" class="contact-form__honey" tabindex="-1" autocomplete="off" />
 
-			<label class="contact-form__field">
-				<span>Message</span>
-				<textarea name="message" rows="6" required />
-			</label>
+				<label class="contact-form__field">
+					<span>Name</span>
+					<input type="text" name="name" required autocomplete="name" />
+				</label>
 
-			<p class="contact-form__status" id="contact-status" hidden></p>
+				<label class="contact-form__field">
+					<span>Email</span>
+					<input type="email" name="email" required autocomplete="email" />
+				</label>
 
-			<button class="button button--primary" type="submit" id="contact-submit">
-				Send
-			</button>
-		</form>
-	</section>
+				<label class="contact-form__field">
+					<span>Message</span>
+					<textarea name="message" rows="6" required />
+				</label>
+
+				<p class="contact-form__status" id="contact-status" hidden></p>
+
+				<div>
+					<button class="button button--primary" type="submit" id="contact-submit">
+						Send message
+					</button>
+				</div>
+			</form>
+		</section>
+	</div>
 </BaseLayout>
 
 <script define:vars={{ contactEmail }}>
+	const copyBtn = document.getElementById('copy-email-btn');
+	const copyLabel = document.getElementById('copy-email-label');
+	if (copyBtn && copyLabel) {
+		copyBtn.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(contactEmail);
+				copyLabel.textContent = 'Copied!';
+				setTimeout(() => {
+					copyLabel.textContent = contactEmail;
+				}, 1800);
+			} catch {
+				window.location.href = `mailto:${contactEmail}`;
+			}
+		});
+	}
+
 	const form = document.getElementById('contact-form');
 	const status = document.getElementById('contact-status');
 	const submit = document.getElementById('contact-submit');

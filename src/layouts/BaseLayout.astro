@@ -6,19 +6,19 @@ import '../styles/global.css';
 interface Props {
 	title: string;
 	description?: string;
-	home?: boolean;
+	reading?: boolean;
 }
 
-const { title, description = 'Hasif Shaikh', home = false } = Astro.props;
+const { title, description = 'Hasif Shaikh — Portfolio and thoughts.', reading = false } = Astro.props;
 const pageTitle = title === 'Hasif Shaikh' ? title : `${title} · Hasif Shaikh`;
 ---
 
 <!doctype html>
-<html lang="en" class:list={[{ 'is-home': home }]}>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<meta property="og:title" content={pageTitle} />
@@ -27,18 +27,26 @@ const pageTitle = title === 'Hasif Shaikh' ? title : `${title} · Hasif Shaikh`;
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Syne:wght@600;700;800&display=swap"
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
 			rel="stylesheet"
 		/>
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem('theme');
+				const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.dataset.theme = stored || preferred;
+			})();
+		</script>
 		<title>{pageTitle}</title>
 	</head>
-	<body class:list={[{ 'is-home': home }]}>
+	<body class:list={[{ 'is-reading': reading }]}>
+		{reading && <div class="reading-progress" id="reading-progress" aria-hidden="true" />}
 		<div class="site-shell">
 			<Header />
-			<main class:list={['site-main', { 'site-main--home': home }]}>
+			<main class:list={['site-main', { 'site-main--reading': reading }]}>
 				<slot />
 			</main>
-			{!home && <Footer />}
+			<Footer />
 		</div>
 	</body>
 </html>

@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterChips from '../../components/FilterChips.astro';
 import { getCollection } from 'astro:content';
+import { readingTime, uniqueTags } from '../../lib/content';
 
 const posts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const tags = uniqueTags(posts);
 
 const dateFmt = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
@@ -13,37 +17,59 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 });
 ---
 
-<BaseLayout title="Blog" description="Writing by Hasif Shaikh.">
-	<div class="page-intro page-intro--display">
-		<p class="snap-kicker">Notes</p>
-		<h1>Blog</h1>
-		<p class="page-intro__count">{posts.length === 0 ? 'Coming soon' : `${posts.length} posts`}</p>
-	</div>
-
-	{
-		posts.length === 0 ? (
-			<div class="blog-empty blog-empty--page">
-				<p>No posts yet — add markdown in <code>src/content/blog/</code>.</p>
+<BaseLayout title="Thoughts" description="Essays, notes, and thoughts by Hasif Shaikh." reading>
+	<div class="thoughts-column">
+		<div class="page-header">
+			<div>
+				<p class="kicker">Reading Room</p>
+				<h1>Thoughts</h1>
 			</div>
-		) : (
-			<ul class="blog-index">
-				{posts.map((post) => (
-					<li>
-						<a class="blog-index__item" href={`/blog/${post.id}`}>
-							<time class="blog-index__date" datetime={post.data.pubDate.toISOString()}>
-								{dateFmt.format(post.data.pubDate)}
-							</time>
-							<span class="blog-index__copy">
-								<span class="blog-index__title">{post.data.title}</span>
-								{post.data.description && (
-									<span class="blog-index__desc">{post.data.description}</span>
-								)}
-							</span>
-							<span class="blog-index__arrow" aria-hidden="true">→</span>
-						</a>
-					</li>
-				))}
-			</ul>
-		)
-	}
+			<span class="count-pill">
+				{posts.length === 0 ? 'Coming soon' : `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`}
+			</span>
+		</div>
+
+		{
+			posts.length === 0 ? (
+				<div class="bento-card">
+					<div class="thoughts-empty-card">
+						<h2 class="thoughts-empty-card__title">No thoughts published yet</h2>
+						<p>
+							Add a markdown file to <code>src/content/blog/</code> with frontmatter fields
+							<code>title</code>, <code>description</code>, <code>pubDate</code>, and optional <code>tags</code>.
+						</p>
+					</div>
+				</div>
+			) : (
+				<div data-filter-root>
+					{tags.length > 0 && <FilterChips tags={tags} label="Topic" />}
+					<ul class="thoughts-index">
+						{posts.map((post) => (
+							<li data-tags={post.data.tags.join('|')}>
+								<a class="bento-card bento-card--interactive thought-row" href={`/blog/${post.id}`}>
+									<div class="thought-row__meta">
+										<time datetime={post.data.pubDate.toISOString()}>
+											{dateFmt.format(post.data.pubDate)}
+										</time>
+										<span>· {readingTime(post.body)}</span>
+									</div>
+									<h2 class="thought-row__title">{post.data.title}</h2>
+									{post.data.description && (
+										<p class="thought-row__desc">{post.data.description}</p>
+									)}
+									{post.data.tags.length > 0 && (
+										<div class="tags" style="margin-top: 0.75rem;">
+											{post.data.tags.map((tag) => (
+												<span class="tag">{tag}</span>
+											))}
+										</div>
+									)}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			)
+		}
+	</div>
 </BaseLayout>
