@@ -1,12 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { formatRange } from '../lib/content';
+import { formatRange, formatWorkCategory } from '../lib/content';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featuredProjects = allProjects.filter((p) => p.data.featured);
-const leadProject = featuredProjects[0] ?? allProjects[0];
-const secondaryProjects = featuredProjects.filter((p) => p.id !== leadProject?.id).slice(0, 3);
+const homeProjects = (featuredProjects.length > 0 ? featuredProjects : allProjects).slice(0, 4);
 
 const allRoles = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const currentRole = allRoles.find((r) => r.data.current) ?? allRoles[0];
@@ -85,37 +84,41 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 			</div>
 		</aside>
 
-		<!-- Featured Lead Project -->
-		{
-			leadProject && (
-				<a class="bento-card bento-card--interactive lead-project span-7" href={`/projects/${leadProject.id}`}>
-					<div class="lead-project__media">
-						{leadProject.data.image ? (
-							<img src={leadProject.data.image} alt={leadProject.data.title} loading="eager" />
-						) : (
-							<div class="project-card__placeholder" aria-hidden="true">
-								<span class="project-card__placeholder-year">{leadProject.data.year ?? '—'}</span>
-								<span class="project-card__placeholder-mark">{leadProject.data.title}</span>
-							</div>
-						)}
-					</div>
-					<div class="lead-project__body">
-						<div class="lead-project__meta">
-							<span>Featured build</span>
-							<span>{leadProject.data.year ?? '—'}</span>
-						</div>
-						<h2 class="lead-project__title">{leadProject.data.title}</h2>
-						{leadProject.data.tags.length > 0 && (
-							<div class="tags">
-								{leadProject.data.tags.map((tag) => (
-									<span class="tag">{tag}</span>
-								))}
-							</div>
-						)}
-					</div>
-				</a>
-			)
-		}
+		<!-- Experience Snapshot (directly below Intro) -->
+		<section class="bento-card span-7" aria-label="Experience">
+			<div class="bento-card__head">
+				<p class="kicker">Experience</p>
+				<a class="text-link" href="/work">All {allRoles.length} roles →</a>
+			</div>
+
+			<ul class="work-mini-list">
+				{
+					recentRoles.map((role) => (
+						<li>
+							<a class="work-mini-item" href={`/work/${role.id}`}>
+								{role.data.logo && (
+									<span class="org-badge">
+										<img src={role.data.logo} alt="" loading="lazy" />
+									</span>
+								)}
+								<span class="work-mini-item__main">
+									<span class="work-mini-item__heading">
+										<span class="work-mini-item__title">{role.data.title}</span>
+										<span class:list={['exp-badge', `exp-badge--${role.data.category}`]}>
+											{formatWorkCategory(role.data.category)}
+										</span>
+									</span>
+									<span class="work-mini-item__org">{role.data.org}</span>
+								</span>
+								<span class="work-mini-item__when">
+									{formatRange(role.data.start, role.data.end, role.data.current)}
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
 
 		<!-- Thoughts / Writing Card -->
 		<section class="bento-card thoughts-card span-5" aria-label="Thoughts">
@@ -152,71 +155,54 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 			}
 		</section>
 
-		<!-- Selected Projects Strip (3 cards) -->
-		{
-			secondaryProjects.map((project) => (
-				<a class="bento-card bento-card--interactive project-card span-4" href={`/projects/${project.id}`}>
-					<div class="project-card__media">
-						{project.data.image ? (
-							<img src={project.data.image} alt={project.data.title} loading="lazy" />
-						) : (
-							<div class="project-card__placeholder" aria-hidden="true">
-								<span class="project-card__placeholder-year">{project.data.year ?? '—'}</span>
-								<span class="project-card__placeholder-mark">{project.data.title}</span>
-							</div>
-						)}
-					</div>
-					<div class="project-card__body">
-						<div class="project-card__meta">
-							<span>Project</span>
-							<span>{project.data.year ?? '—'}</span>
-						</div>
-						<h3 class="project-card__title">{project.data.title}</h3>
-						{project.data.tags.length > 0 && (
-							<div class="tags">
-								{project.data.tags.slice(0, 3).map((tag) => (
-									<span class="tag">{tag}</span>
-								))}
-							</div>
-						)}
-					</div>
-				</a>
-			))
-		}
-
-		<!-- Experience Snapshot -->
-		<section class="bento-card span-7" aria-label="Experience">
+		<!-- Selected Projects in a Single Row -->
+		<section class="bento-card projects-strip span-12" aria-label="Selected projects">
 			<div class="bento-card__head">
-				<p class="kicker">Experience</p>
-				<a class="text-link" href="/work">All {allRoles.length} roles →</a>
+				<p class="kicker">Selected projects</p>
+				<a class="text-link" href="/projects">All {allProjects.length} projects →</a>
 			</div>
 
-			<ul class="work-mini-list">
+			<div class="projects-row">
 				{
-					recentRoles.map((role) => (
-						<li>
-							<a class="work-mini-item" href={`/work/${role.id}`}>
-								{role.data.logo && (
-									<span class="org-badge">
-										<img src={role.data.logo} alt="" loading="lazy" />
-									</span>
+					homeProjects.map((project, idx) => (
+						<a class="bento-card bento-card--interactive project-card" href={`/projects/${project.id}`}>
+							<div class="project-card__media">
+								{project.data.image ? (
+									<img
+										src={project.data.image}
+										alt={project.data.title}
+										loading={idx === 0 ? 'eager' : 'lazy'}
+										decoding="async"
+									/>
+								) : (
+									<div class="project-card__placeholder" aria-hidden="true">
+										<span class="project-card__placeholder-year">{project.data.year ?? '—'}</span>
+										<span class="project-card__placeholder-mark">{project.data.title}</span>
+									</div>
 								)}
-								<span class="work-mini-item__main">
-									<span class="work-mini-item__title">{role.data.title}</span>
-									<span class="work-mini-item__org">{role.data.org}</span>
-								</span>
-								<span class="work-mini-item__when">
-									{formatRange(role.data.start, role.data.end, role.data.current)}
-								</span>
-							</a>
-						</li>
+							</div>
+							<div class="project-card__body">
+								<div class="project-card__meta">
+									<span>Project</span>
+									<span>{project.data.year ?? '—'}</span>
+								</div>
+								<h3 class="project-card__title">{project.data.title}</h3>
+								{project.data.tags.length > 0 && (
+									<div class="tags">
+										{project.data.tags.slice(0, 2).map((tag) => (
+											<span class="tag">{tag}</span>
+										))}
+									</div>
+								)}
+							</div>
+						</a>
 					))
 				}
-			</ul>
+			</div>
 		</section>
 
 		<!-- About & Contact Card -->
-		<section class="bento-card span-5" aria-label="About and contact">
+		<section class="bento-card span-12" aria-label="About and contact">
 			<div class="bento-card__head">
 				<p class="kicker">About</p>
 				<a class="text-link" href="/about">Full about →</a>

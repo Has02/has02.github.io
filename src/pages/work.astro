@@ -1,36 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { formatRange } from '../lib/content';
+import { formatRange, formatWorkCategory } from '../lib/content';
 
 const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Work" description="Work experience by Hasif Shaikh.">
+<BaseLayout title="Work" description="Experience by Hasif Shaikh.">
 	<div class="page-header">
 		<div>
 			<p class="kicker">Experience</p>
 			<h1>Work</h1>
 		</div>
-		<span class="count-pill">{roles.length} roles</span>
+		<span class="count-pill" data-work-count>{roles.length} roles</span>
 	</div>
 
-	<ol class="timeline">
+	<div class="exp-toolbar" data-exp-filter>
+		<div class="exp-toggle" role="group" aria-label="Filter experience by type">
+			<button type="button" class="exp-toggle__btn is-active" data-exp-btn="all" aria-pressed="true">
+				All
+			</button>
+			<button type="button" class="exp-toggle__btn" data-exp-btn="full-time" aria-pressed="false">
+				Full-time
+			</button>
+			<button type="button" class="exp-toggle__btn" data-exp-btn="extracurricular" aria-pressed="false">
+				Extracurricular
+			</button>
+		</div>
+	</div>
+
+	<ol class="timeline" data-exp-list>
 		{
 			roles.map((role) => (
-				<li class:list={['timeline__item', { 'is-current': role.data.current }]}>
+				<li
+					class:list={['timeline__item', { 'is-current': role.data.current }]}
+					data-category={role.data.category}
+				>
 					<span class="timeline__node" aria-hidden="true" />
 					<a class="bento-card bento-card--interactive timeline__card" href={`/work/${role.id}`}>
 						<div class="timeline__date">
 							<span class="timeline__when">
 								{formatRange(role.data.start, role.data.end, role.data.current)}
 							</span>
-							{role.data.current && (
-								<span class="status-pill">
-									<span class="status-pill__dot" aria-hidden="true" />
-									<span>Current</span>
+							<div class="timeline__badges">
+								<span class:list={['exp-badge', `exp-badge--${role.data.category}`]}>
+									{formatWorkCategory(role.data.category)}
 								</span>
-							)}
+								{role.data.current && (
+									<span class="status-pill">
+										<span class="status-pill__dot" aria-hidden="true" />
+										<span>Current</span>
+									</span>
+								)}
+							</div>
 						</div>
 
 						<div class="timeline__main">
@@ -52,4 +74,50 @@ const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data
 			))
 		}
 	</ol>
+
+	<div class="bento-card empty-state" data-exp-empty hidden>
+		<h3>No entries in this category yet</h3>
+		<p>
+			Add a markdown file in <code>src/content/work/</code> with <code>category: extracurricular</code> (or <code>full-time</code>) in its frontmatter.
+		</p>
+	</div>
+
+	<script>
+		function initWorkCategoryFilter() {
+			const toolbar = document.querySelector('[data-exp-filter]');
+			const list = document.querySelector('[data-exp-list]');
+			const empty = document.querySelector('[data-exp-empty]') as HTMLElement | null;
+			const countEl = document.querySelector('[data-work-count]');
+			if (!toolbar || !list || (toolbar as HTMLElement).dataset.ready === '1') return;
+			(toolbar as HTMLElement).dataset.ready = '1';
+
+			const buttons = toolbar.querySelectorAll('[data-exp-btn]');
+			const items = list.querySelectorAll('[data-category]');
+
+			buttons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const selected = btn.getAttribute('data-exp-btn') ?? 'all';
+					buttons.forEach((b) => {
+						const active = b === btn;
+						b.classList.toggle('is-active', active);
+						b.setAttribute('aria-pressed', active ? 'true' : 'false');
+					});
+
+					let visible = 0;
+					items.forEach((item) => {
+						const cat = item.getAttribute('data-category');
+						const show = selected === 'all' || cat === selected;
+						(item as HTMLElement).hidden = !show;
+						if (show) visible++;
+					});
+
+					if (countEl) countEl.textContent = `${visible} ${visible === 1 ? 'role' : 'roles'}`;
+					if (empty) empty.hidden = visible > 0;
+				});
+			});
+		}
+
+		initWorkCategoryFilter();
+		document.addEventListener('astro:page-load', initWorkCategoryFilter);
+	</script>
 </BaseLayout>
