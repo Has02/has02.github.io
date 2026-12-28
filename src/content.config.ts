@@ -10,6 +10,7 @@ const work = defineCollection({
 		start: z.string(),
 		end: z.string().optional(),
 		current: z.boolean().default(false),
+		category: z.enum(['full-time', 'extracurricular']).default('full-time'),
 		order: z.number(),
 		logo: z.string().optional(),
 		tags: z.array(z.string()).default([]),

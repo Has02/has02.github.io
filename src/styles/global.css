@@ -507,6 +507,10 @@ code {
 	gap: 1rem;
 }
 
+[hidden] {
+	display: none !important;
+}
+
 .bento-card {
 	background: var(--surface);
 	border: 1px solid var(--border);
@@ -999,8 +1003,15 @@ code {
 	flex: 1;
 }
 
+.work-mini-item__heading {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
 .work-mini-item__title {
-	display: block;
+	display: inline;
 	font-weight: 600;
 	font-size: 0.94rem;
 	line-height: 1.25;
@@ -1168,7 +1179,91 @@ code {
 	}
 }
 
-/* ── Work Timeline ─────────────────────────────────────────────────────── */
+/* ── Work Timeline & Category Toggle ───────────────────────────────────── */
+
+.exp-toolbar {
+	margin-bottom: 1.35rem;
+}
+
+.exp-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	background: var(--surface-subtle);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+}
+
+.exp-toggle__btn {
+	min-height: 36px;
+	padding: 0.35rem 0.85rem;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--ink-muted);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+
+.exp-toggle__btn:hover {
+	color: var(--ink);
+}
+
+.exp-toggle__btn.is-active {
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: var(--shadow-sm);
+}
+
+.exp-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.14rem 0.48rem;
+	border-radius: 4px;
+	font-family: var(--font-mono);
+	font-size: 0.67rem;
+	font-weight: 500;
+	letter-spacing: 0.03em;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.exp-badge--full-time {
+	color: var(--accent);
+	background: var(--accent-soft);
+	border: 1px solid transparent;
+}
+
+.exp-badge--extracurricular {
+	color: var(--ink-soft);
+	background: var(--surface-subtle);
+	border: 1px solid var(--border);
+}
+
+.timeline__badges {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+@media (max-width: 640px) {
+	.exp-toggle {
+		display: flex;
+		width: 100%;
+	}
+
+	.exp-toggle__btn {
+		flex: 1;
+		min-height: 42px;
+		padding: 0.4rem 0.5rem;
+		text-align: center;
+	}
+}
 
 .timeline {
 	list-style: none;

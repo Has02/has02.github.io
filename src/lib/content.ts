@@ -21,6 +21,10 @@ export function uniqueTags(entries: { data: { tags: string[] } }[]) {
 	return [...new Set(entries.flatMap((e) => e.data.tags))].sort((a, b) => a.localeCompare(b));
 }
 
+export function formatWorkCategory(category: 'full-time' | 'extracurricular') {
+	return category === 'extracurricular' ? 'Extracurricular' : 'Full-time';
+}
+
 export function readingTime(body: string | undefined) {
 	if (!body) return '1 min read';
 	const cleaned = body.replace(/<!--[\s\S]*?-->/g, '').replace(/[#*_`>\[\]()-]/g, ' ').trim();

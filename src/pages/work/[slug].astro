@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmptyBody from '../../components/EmptyBody.astro';
 import { getCollection, render } from 'astro:content';
-import { formatRange, isEmptyBody } from '../../lib/content';
+import { formatRange, formatWorkCategory, isEmptyBody } from '../../lib/content';
 
 export async function getStaticPaths() {
 	const roles = await getCollection('work');
@@ -26,6 +26,9 @@ const when = formatRange(role.data.start, role.data.end, role.data.current);
 			<div class="detail-header__meta">
 				<span>Experience</span>
 				<span>· {when}</span>
+				<span class:list={['exp-badge', `exp-badge--${role.data.category}`]}>
+					{formatWorkCategory(role.data.category)}
+				</span>
 			</div>
 			<h1>{role.data.title}</h1>
 			<div class="detail-header__org">
