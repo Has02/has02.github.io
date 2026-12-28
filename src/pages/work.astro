@@ -6,39 +6,50 @@ import { formatRange } from '../lib/content';
 const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Work" description="Work by Hasif Shaikh.">
-	<div class="page-intro page-intro--display">
-		<p class="snap-kicker">Experience</p>
-		<h1>Work</h1>
-		<p class="page-intro__count">{roles.length} roles</p>
+<BaseLayout title="Work" description="Work experience by Hasif Shaikh.">
+	<div class="page-header">
+		<div>
+			<p class="kicker">Experience</p>
+			<h1>Work</h1>
+		</div>
+		<span class="count-pill">{roles.length} roles</span>
 	</div>
 
-	<ul class="work-timeline">
+	<ol class="timeline">
 		{
-			roles.map((role, i) => (
-				<li>
-					<a class="work-timeline__item" href={`/work/${role.id}`}>
-						<span class="work-timeline__dot" aria-hidden="true" />
-						<span class="work-timeline__when">
-							{formatRange(role.data.start, role.data.end, role.data.current)}
-						</span>
-						<span class="work-timeline__card">
-							{role.data.logo ? (
-								<span class="work-timeline__logo">
-									<img src={role.data.logo} alt="" loading="lazy" />
-								</span>
-							) : null}
-							<span class="work-timeline__copy">
-								<span class="work-timeline__index">{String(i + 1).padStart(2, '0')}</span>
-								<span class="work-timeline__title">{role.data.title}</span>
-								<span class="work-timeline__org">
-									{role.data.org} · {role.data.role}
-								</span>
+			roles.map((role) => (
+				<li class:list={['timeline__item', { 'is-current': role.data.current }]}>
+					<span class="timeline__node" aria-hidden="true" />
+					<a class="bento-card bento-card--interactive timeline__card" href={`/work/${role.id}`}>
+						<div class="timeline__date">
+							<span class="timeline__when">
+								{formatRange(role.data.start, role.data.end, role.data.current)}
 							</span>
-						</span>
+							{role.data.current && (
+								<span class="status-pill">
+									<span class="status-pill__dot" aria-hidden="true" />
+									<span>Current</span>
+								</span>
+							)}
+						</div>
+
+						<div class="timeline__main">
+							{role.data.logo && (
+								<span class="org-badge">
+									<img src={role.data.logo} alt="" loading="lazy" decoding="async" />
+								</span>
+							)}
+							<div class="timeline__copy">
+								<h2 class="timeline__title">{role.data.title}</h2>
+								<p class="timeline__sub">
+									{role.data.org} · {role.data.role}
+								</p>
+							</div>
+							<span class="timeline__arrow" aria-hidden="true">→</span>
+						</div>
 					</a>
 				</li>
 			))
 		}
-	</ul>
+	</ol>
 </BaseLayout>

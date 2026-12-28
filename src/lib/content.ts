@@ -20,3 +20,11 @@ export function formatRange(start: string, end?: string, current?: boolean) {
 export function uniqueTags(entries: { data: { tags: string[] } }[]) {
 	return [...new Set(entries.flatMap((e) => e.data.tags))].sort((a, b) => a.localeCompare(b));
 }
+
+export function readingTime(body: string | undefined) {
+	if (!body) return '1 min read';
+	const cleaned = body.replace(/<!--[\s\S]*?-->/g, '').replace(/[#*_`>\[\]()-]/g, ' ').trim();
+	const words = cleaned ? cleaned.split(/\s+/).length : 0;
+	const minutes = Math.max(1, Math.round(words / 220));
+	return `${minutes} min read`;
+}

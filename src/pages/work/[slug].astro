@@ -19,28 +19,37 @@ const when = formatRange(role.data.start, role.data.end, role.data.current);
 ---
 
 <BaseLayout title={role.data.title} description={`${role.data.title} · ${role.data.org}`}>
-	<article class="detail">
-		<p class="detail__meta">
-			<a href="/work">Work</a>
-			<span>· {when}</span>
-		</p>
-		<h1>{role.data.title}</h1>
-		<p class="detail__org">{role.data.org} · {role.data.role}</p>
-		{
-			role.data.tags.length > 0 && (
-				<div class="tags" style="margin-bottom: var(--space-lg);">
-					{role.data.tags.map((tag) => (
-						<span class="tag">{tag}</span>
-					))}
-				</div>
-			)
-		}
+	<article class="detail-wrap">
+		<a class="back-link" href="/work">← Back to work</a>
+
+		<header class="detail-header">
+			<div class="detail-header__meta">
+				<span>Experience</span>
+				<span>· {when}</span>
+			</div>
+			<h1>{role.data.title}</h1>
+			<div class="detail-header__org">
+				{
+					role.data.logo && (
+						<span class="org-badge">
+							<img src={role.data.logo} alt="" decoding="async" />
+						</span>
+					)
+				}
+				<span>
+					{role.data.org} · {role.data.role}
+				</span>
+			</div>
+		</header>
+
 		{
 			empty ? (
 				<EmptyBody path={`src/content/work/${role.id}.md`} />
 			) : (
-				<div class="prose">
-					<Content />
+				<div class="bento-card">
+					<div class="prose">
+						<Content />
+					</div>
 				</div>
 			)
 		}

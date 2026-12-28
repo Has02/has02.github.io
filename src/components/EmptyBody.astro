@@ -6,4 +6,7 @@ interface Props {
 const { path } = Astro.props;
 ---
 
-<p class="empty-body">Add your write-up in <code>{path}</code>.</p>
+<div class="empty-body">
+	<span class="empty-body__badge">Draft slot</span>
+	<p>Add your write-up in <code>{path}</code>.</p>
+</div>

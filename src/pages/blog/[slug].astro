@@ -2,19 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmptyBody from '../../components/EmptyBody.astro';
 import { getCollection, render } from 'astro:content';
-import { isEmptyBody } from '../../lib/content';
+import { isEmptyBody, readingTime } from '../../lib/content';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog', ({ data }) => !data.draft);
-	return posts.map((post) => ({
+	const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	);
+	return posts.map((post, index) => ({
 		params: { slug: post.id },
-		props: { post },
+		props: {
+			post,
+			prevPost: posts[index + 1] ?? null,
+			nextPost: posts[index - 1] ?? null,
+		},
 	}));
 }
 
-const { post } = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
 const { Content } = await render(post);
 const empty = isEmptyBody(post.body);
+const readTime = readingTime(post.body);
 
 const dateFmt = new Intl.DateTimeFormat('en-US', {
 	year: 'numeric',
@@ -23,12 +30,28 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 });
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description || post.data.title}>
-	<article class="detail">
-		<p class="detail__meta">
-			<a href="/blog">Blog</a> · {dateFmt.format(post.data.pubDate)}
-		</p>
-		<h1>{post.data.title}</h1>
+<BaseLayout title={post.data.title} description={post.data.description || post.data.title} reading>
+	<article class="reading-article">
+		<a class="back-link" href="/blog">← All thoughts</a>
+
+		<header class="detail-header">
+			<div class="detail-header__meta">
+				<time datetime={post.data.pubDate.toISOString()}>{dateFmt.format(post.data.pubDate)}</time>
+				<span>· {readTime}</span>
+			</div>
+			<h1>{post.data.title}</h1>
+			{post.data.description && <p class="reading-article__subtitle">{post.data.description}</p>}
+			{
+				post.data.tags.length > 0 && (
+					<div class="tags" style="margin-top: 1rem;">
+						{post.data.tags.map((tag) => (
+							<span class="tag">{tag}</span>
+						))}
+					</div>
+				)
+			}
+		</header>
+
 		{
 			empty ? (
 				<EmptyBody path={`src/content/blog/${post.id}.md`} />
@@ -38,5 +61,49 @@ const dateFmt = new Intl.DateTimeFormat('en-US', {
 				</div>
 			)
 		}
+
+		{
+			(prevPost || nextPost) && (
+				<nav class="post-nav" aria-label="Adjacent posts">
+					{prevPost ? (
+						<a class="post-nav__link" href={`/blog/${prevPost.id}`}>
+							<span class="post-nav__label">← Older</span>
+							<span class="post-nav__title">{prevPost.data.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+					{nextPost ? (
+						<a class="post-nav__link post-nav__link--next" href={`/blog/${nextPost.id}`}>
+							<span class="post-nav__label">Newer →</span>
+							<span class="post-nav__title">{nextPost.data.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+				</nav>
+			)
+		}
 	</article>
 </BaseLayout>
+
+<script>
+	function initReadingProgress() {
+		const bar = document.getElementById('reading-progress');
+		if (!bar) return;
+
+		const update = () => {
+			const scrollTop = window.scrollY;
+			const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+			const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+			bar.style.width = `${pct}%`;
+		};
+
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update, { passive: true });
+	}
+
+	initReadingProgress();
+	document.addEventListener('astro:page-load', initReadingProgress);
+</script>
