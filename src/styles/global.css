@@ -16,6 +16,8 @@
 	--green-soft: rgba(29, 89, 64, 0.1);
 	--shadow-sm: 0 1px 0 rgba(20, 25, 23, 0.04);
 	--shadow-md: 0 6px 20px rgba(20, 25, 23, 0.06);
+	--hover-veil: rgba(20, 25, 23, 0.06);
+	--button-shadow: 0 2px 8px rgba(20, 25, 23, 0.12);
 	--header-bg: rgba(240, 240, 234, 0.9);
 
 	--font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -50,6 +52,8 @@
 	--green-soft: rgba(99, 169, 136, 0.14);
 	--shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25);
 	--shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+	--hover-veil: rgba(0, 0, 0, 0.16);
+	--button-shadow: 0 2px 10px rgba(0, 0, 0, 0.34);
 	--header-bg: rgba(17, 20, 18, 0.9);
 }
 
@@ -245,11 +249,12 @@ code {
 	background: var(--surface);
 	color: var(--ink-soft);
 	cursor: pointer;
-	transition: border-color 150ms var(--ease), color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .icon-button:hover {
 	border-color: var(--border-strong);
+	background: var(--surface-subtle);
 	color: var(--ink);
 }
 
@@ -433,6 +438,7 @@ code {
 
 .button--primary:hover {
 	background: var(--accent-hover);
+	box-shadow: var(--button-shadow);
 }
 
 .button--secondary {
@@ -442,8 +448,10 @@ code {
 }
 
 .button--secondary:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 	color: var(--accent);
+	box-shadow: var(--shadow-sm);
 }
 
 .tags {
@@ -524,6 +532,7 @@ code {
 }
 
 .bento-card--interactive:hover {
+	background: var(--surface-hover);
 	border-color: var(--accent);
 	box-shadow: var(--shadow-md);
 }
@@ -668,10 +677,11 @@ code {
 	border-radius: var(--radius-md);
 	background: var(--bg);
 	border: 1px solid var(--border);
-	transition: border-color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .current-role:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 }
 
@@ -726,10 +736,11 @@ code {
 	font-size: 0.82rem;
 	font-weight: 600;
 	color: var(--ink-soft);
-	transition: border-color 150ms var(--ease), color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .quick-link:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 	color: var(--accent);
 }
@@ -748,6 +759,10 @@ code {
 
 .projects-row .project-card {
 	background: var(--bg);
+}
+
+.projects-row .project-card:hover {
+	background: var(--surface-subtle);
 }
 
 .projects-row .project-card__body {
@@ -848,10 +863,11 @@ code {
 	border-radius: var(--radius-sm);
 	border: 1px solid var(--border);
 	background: var(--bg);
-	transition: border-color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .thoughts-list__item:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 }
 
@@ -911,11 +927,25 @@ code {
 	position: relative;
 }
 
+.project-card__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--hover-veil);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 220ms var(--ease);
+}
+
 .project-card__media img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	transition: transform 340ms var(--ease);
+}
+
+.project-card:hover .project-card__media::after {
+	opacity: 1;
 }
 
 .project-card:hover .project-card__media img {
@@ -994,7 +1024,7 @@ code {
 }
 
 .work-mini-item:hover {
-	background: var(--bg);
+	background: var(--surface-subtle);
 	border-color: var(--border);
 }
 
@@ -1111,7 +1141,8 @@ code {
 	transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
-.filter-chip:hover {
+.filter-chip:hover:not(.is-active) {
+	background: var(--surface-subtle);
 	border-color: var(--border-strong);
 	color: var(--ink);
 }
@@ -1209,7 +1240,8 @@ code {
 	transition: background-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
 }
 
-.exp-toggle__btn:hover {
+.exp-toggle__btn:hover:not(.is-active) {
+	background: var(--hover-veil);
 	color: var(--ink);
 }
 
@@ -1544,10 +1576,11 @@ code {
 	font-size: 0.84rem;
 	font-weight: 600;
 	color: var(--ink);
-	transition: border-color 150ms var(--ease), color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .resource-chip:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 	color: var(--accent);
 }
@@ -1740,10 +1773,11 @@ code {
 	border-radius: var(--radius-md);
 	border: 1px solid var(--border);
 	background: var(--surface);
-	transition: border-color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .post-nav__link:hover {
+	background: var(--surface-hover);
 	border-color: var(--accent);
 }
 
@@ -1860,10 +1894,11 @@ code {
 	border: 1px solid var(--border);
 	font-weight: 600;
 	font-size: 0.92rem;
-	transition: border-color 150ms var(--ease);
+	transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .contact-link-card:hover {
+	background: var(--surface-subtle);
 	border-color: var(--accent);
 }
 
