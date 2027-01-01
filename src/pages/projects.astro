@@ -21,7 +21,7 @@ const tags = uniqueTags(projects);
 		{tags.length > 0 && <FilterChips tags={tags} label="Topic" />}
 		<ul class="archive-grid">
 			{
-				projects.map((project) => {
+				projects.map((project, idx) => {
 					const hasVideo = project.data.youtube.length > 0;
 					const hasFiles = project.data.attachments.length > 0;
 					return (
@@ -29,7 +29,12 @@ const tags = uniqueTags(projects);
 							<a class="bento-card bento-card--interactive project-card" href={`/projects/${project.id}`}>
 								<div class="project-card__media">
 									{project.data.image ? (
-										<img src={project.data.image} alt={project.data.title} loading="lazy" />
+										<img
+											src={project.data.image}
+											alt={project.data.title}
+											loading={idx < 3 ? 'eager' : 'lazy'}
+											decoding="async"
+										/>
 									) : (
 										<div class="project-card__placeholder" aria-hidden="true">
 											<span class="project-card__placeholder-year">{project.data.year ?? '—'}</span>
