@@ -5,7 +5,7 @@ logo: /work/ut-austin.svg
 role: Undergraduate Teaching Assistant
 start: "2021-07"
 end: "2021-12"
-order: 7
+order: 8
 tags: [teaching, hardware]
 ---
 
