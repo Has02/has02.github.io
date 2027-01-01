@@ -31,7 +31,7 @@ const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data
 
 	<ol class="timeline" data-exp-list>
 		{
-			roles.map((role) => (
+			roles.map((role, idx) => (
 				<li
 					class:list={['timeline__item', { 'is-current': role.data.current }]}
 					data-category={role.data.category}
@@ -58,7 +58,12 @@ const roles = (await getCollection('work')).sort((a, b) => a.data.order - b.data
 						<div class="timeline__main">
 							{role.data.logo && (
 								<span class="org-badge">
-									<img src={role.data.logo} alt="" loading="lazy" decoding="async" />
+									<img
+										src={role.data.logo}
+										alt=""
+										loading={idx < 4 ? 'eager' : 'lazy'}
+										decoding="async"
+									/>
 								</span>
 							)}
 							<div class="timeline__copy">
